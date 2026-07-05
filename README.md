@@ -3,7 +3,7 @@
 Score an image against a visual-QA rubric and return a structured PASS/FAIL verdict (JSON) — the
 **self-verify half** of the MythosForge suite. Every generative skill (imagegen, video, 3d, …)
 produces output nobody checks; lookgate is the one reusable gate they all call before shipping.
-Open-source, self-contained, usable by any AI runtime — **you bring your own `LOOKGATE_API_KEY`**.
+Open-source, self-contained, usable by any AI runtime — **you bring your own Gemini API key (`GEMINI_API_KEY`)**.
 
 Part of the [MythosForge](https://www.mythosforge.xyz) open-source skill suite. Rubric + verdict
 schema (owner: shiro) in [`references/lookgate-rubric.md`](references/lookgate-rubric.md).
@@ -12,7 +12,8 @@ schema (owner: shiro) in [`references/lookgate-rubric.md`](references/lookgate-r
 
 ```bash
 # Node 18+ required. No `npm install` — zero dependencies (built-in fetch).
-export LOOKGATE_API_KEY=xxx   # any OpenAI-compatible VISION endpoint (OpenAI, Bankr LLM Gateway, Surplus, …)
+export GEMINI_API_KEY=xxx   # default provider: Google Gemini vision — https://aistudio.google.com/apikey
+                            # (or set LOOKGATE_BASE_URL/LOOKGATE_MODEL for any other OpenAI-compatible vision endpoint)
 
 node gate.mjs --image ./shot.png
 # -> prints the verdict JSON: { verdict, score, criteria, fails, suggestion, rubric_id, image }
@@ -39,7 +40,7 @@ node gate.mjs --image ./shot.png --dry-run   # print the composed request (rubri
 | `--palette`   | theme/palette file (e.g. a `brandkit.json`) for `in_palette`  | none               |
 | `--threshold` | `0..1`; switches strict-any-fail → score threshold            | strict             |
 | `--set`       | distinctness add-on (see note below)                          | off                |
-| `--model` / `--base-url` / `--auth` | target a specific vision endpoint (`bearer` or `x-api-key`) | OpenAI, bearer |
+| `--model` / `--base-url` / `--auth` | target a specific vision endpoint (`bearer` or `x-api-key`) | Gemini, bearer |
 | `--out`       | also write the verdict JSON to a file                         | stdout only        |
 | `--dry-run` / `--schema` | no-key previews                                    | off                |
 

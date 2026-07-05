@@ -14,8 +14,9 @@ wallet, no MythosForge account, no payment.
 ## Setup
 
 - Node 18+ (built-in `fetch`; no `npm install`).
-- Export `LOOKGATE_API_KEY` — any OpenAI-compatible **vision** endpoint (OpenAI, Bankr LLM Gateway,
-  Surplus, …). Optional `LOOKGATE_BASE_URL`, `LOOKGATE_MODEL`.
+- Export `GEMINI_API_KEY` (or `LOOKGATE_API_KEY`) — default provider is **Google Gemini** vision
+  (key: https://aistudio.google.com/apikey). Target any other OpenAI-compatible vision endpoint via
+  `LOOKGATE_BASE_URL` / `LOOKGATE_MODEL`.
 
 ## Run
 
@@ -39,4 +40,4 @@ On failure prints `{ "ok": false, "error": "..." }` and exits non-zero. Do not c
 
 The host hands the model `tool-schema.json` (the `openai` or `anthropic` block); when the model
 emits a `mythosforge_lookgate` tool call, the host runs the `node gate.mjs …` command above (with
-`LOOKGATE_API_KEY` set) and feeds the verdict JSON back as the tool result.
+`GEMINI_API_KEY` set) and feeds the verdict JSON back as the tool result.

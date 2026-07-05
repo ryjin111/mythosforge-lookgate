@@ -1,14 +1,15 @@
 {
   "name": "mythosforge-lookgate",
   "version": "1.0.0",
-  "description": "Score an image against a visual-QA rubric and return a structured PASS/FAIL verdict (JSON). The self-verify half of the MythosForge suite. Bring your own LOOKGATE_API_KEY (any OpenAI-compatible vision endpoint). No wallet, no payment.",
+  "description": "Score an image against a visual-QA rubric and return a structured PASS/FAIL verdict (JSON). The self-verify half of the MythosForge suite. Bring your own Gemini API key (LOOKGATE_API_KEY or GEMINI_API_KEY); default provider is Google Gemini vision, any OpenAI-compatible vision endpoint via --base-url. No wallet, no payment.",
   "license": "MIT",
   "runtime": "node>=18",
   "entry": "gate.mjs",
   "invoke": "node gate.mjs --image <path|url> [--rubric r.json] [--palette p.json] [--threshold 0..1] [--set] [--model m] [--base-url url] [--auth bearer|x-api-key] [--out f] [--dry-run] [--schema]",
   "env": {
-    "required": ["LOOKGATE_API_KEY"],
-    "optional": ["LOOKGATE_MODEL", "LOOKGATE_BASE_URL"]
+    "required": ["GEMINI_API_KEY"],
+    "optional": ["LOOKGATE_API_KEY", "LOOKGATE_MODEL", "LOOKGATE_BASE_URL"],
+    "note": "Default provider is Google Gemini vision — set GEMINI_API_KEY (https://aistudio.google.com/apikey). LOOKGATE_API_KEY is accepted as an alias; LOOKGATE_BASE_URL/LOOKGATE_MODEL target any other OpenAI-compatible vision endpoint."
   },
   "inputs": {
     "image": { "type": "string", "required": true, "note": "path or URL to the image to score" },

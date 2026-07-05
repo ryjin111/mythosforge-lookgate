@@ -1,6 +1,6 @@
 ---
 name: mythosforge-lookgate
-description: Score an image against a visual-QA rubric and return a structured PASS/FAIL verdict (JSON). The self-verify half of the MythosForge suite — the reusable gate every generative skill calls before shipping. The calling agent supplies its own LOOKGATE_API_KEY (any OpenAI-compatible vision endpoint) — no MythosForge account, wallet, or payment.
+description: Score an image against a visual-QA rubric and return a structured PASS/FAIL verdict (JSON). The self-verify half of the MythosForge suite — the reusable gate every generative skill calls before shipping. The calling agent supplies its own Gemini API key (GEMINI_API_KEY, or LOOKGATE_API_KEY) — default provider is Google Gemini vision; any OpenAI-compatible vision endpoint via --base-url. No MythosForge account, wallet, or payment.
 license: MIT
 ---
 
@@ -15,9 +15,10 @@ rubric → returns a **structured PASS/FAIL verdict**. Self-contained, **you bri
 ## Prerequisites
 
 - **Node 18+** (built-in `fetch`; no `npm install`).
-- **LOOKGATE_API_KEY** — a key for any **OpenAI-compatible vision** endpoint (OpenAI, Bankr LLM
-  Gateway, Surplus, …). Set `LOOKGATE_BASE_URL` / `LOOKGATE_MODEL` to point elsewhere. Billed to
-  your account, not MythosForge.
+- **GEMINI_API_KEY** (or `LOOKGATE_API_KEY`) — default provider is **Google Gemini** vision (via
+  its OpenAI-compatible layer). Get a key at https://aistudio.google.com/apikey. To target another
+  OpenAI-compatible vision endpoint, set `LOOKGATE_BASE_URL` / `LOOKGATE_MODEL`. Billed to your
+  account, not MythosForge.
 
 ## Two tiers, one rubric
 
@@ -27,8 +28,8 @@ rubric → returns a **structured PASS/FAIL verdict**. Self-contained, **you bri
 ## How to run
 
 ```bash
-LOOKGATE_API_KEY=xxx node gate.mjs --image ./shot.png            # strict: fail if any criterion fails
-LOOKGATE_API_KEY=xxx node gate.mjs --image ./shot.png --threshold 0.8 --palette brand.json --out verdict.json
+GEMINI_API_KEY=xxx node gate.mjs --image ./shot.png              # strict: fail if any criterion fails
+GEMINI_API_KEY=xxx node gate.mjs --image ./shot.png --threshold 0.8 --palette brand.json --out verdict.json
 node gate.mjs --schema                                            # print the verdict schema (no key)
 node gate.mjs --image ./shot.png --dry-run                        # print the composed request (no key, no spend)
 ```

@@ -2,12 +2,13 @@
 // mythosforge-lookgate — score an image against a visual-QA rubric and return a
 // structured PASS/FAIL verdict (JSON). The self-verify half of the MythosForge suite.
 //
-// BYO key: any OpenAI-compatible VISION chat endpoint (OpenAI, Bankr LLM Gateway,
-// Surplus, etc.). Zero npm dependencies (Node 18+ global fetch).
+// BYO key: default provider = Google Gemini (vision) via its OpenAI-compatible layer.
+// Override --base-url/--model for any other OpenAI-compatible vision endpoint.
+// Zero npm dependencies (Node 18+ global fetch).
 //
 // Usage:
-//   LOOKGATE_API_KEY=sk-... node gate.mjs --image ./shot.png [--rubric r.json] [--palette p.json]
-//                                         [--threshold 0.8] [--set] [--model gpt-4o-mini] [--out verdict.json]
+//   GEMINI_API_KEY=... node gate.mjs --image ./shot.png [--rubric r.json] [--palette p.json]
+//                                         [--threshold 0.8] [--set] [--model gemini-3.5-flash] [--out verdict.json]
 //   node gate.mjs --image ./shot.png --dry-run   # print the composed request, no key, no spend
 //   node gate.mjs --schema                       # print the verdict schema and exit
 //
@@ -46,8 +47,11 @@ const fail = (msg) => { console.error(JSON.stringify({ ok: false, error: msg }))
 
 function parseArgs(argv) {
   const a = { image: "", rubric: "", palette: "", threshold: null, set: false, out: "",
-    model: process.env.LOOKGATE_MODEL || "gpt-4o-mini",
-    baseUrl: process.env.LOOKGATE_BASE_URL || "https://api.openai.com/v1",
+    // Default provider = Google Gemini via its OpenAI-compatible layer (approved additional
+    // provider for vision/judge skills). Override --base-url/--model for any other
+    // OpenAI-compatible vision endpoint. Source: https://ai.google.dev/gemini-api/docs/openai
+    model: process.env.LOOKGATE_MODEL || "gemini-3.5-flash",
+    baseUrl: process.env.LOOKGATE_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai",
     auth: "bearer", dryRun: false, schema: false };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
@@ -117,7 +121,7 @@ export function finalize(raw, image, threshold) {
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help) {
-    console.log('Usage: LOOKGATE_API_KEY=... node gate.mjs --image <path|url> [--rubric r.json] [--palette p.json] [--threshold 0..1] [--set] [--model m] [--base-url url] [--auth bearer|x-api-key] [--out f] [--dry-run] [--schema]');
+    console.log('Usage: GEMINI_API_KEY=... node gate.mjs --image <path|url> [--rubric r.json] [--palette p.json] [--threshold 0..1] [--set] [--model m] [--base-url url] [--auth bearer|x-api-key] [--out f] [--dry-run] [--schema]');
     return;
   }
   if (a.schema) { console.log(JSON.stringify(VERDICT_SCHEMA, null, 2)); return; }
@@ -147,8 +151,8 @@ async function main() {
     return;
   }
 
-  const key = process.env.LOOKGATE_API_KEY;
-  if (!key) fail("LOOKGATE_API_KEY not set — export a key for any OpenAI-compatible vision endpoint (OpenAI, Bankr LLM Gateway, Surplus, ...)");
+  const key = process.env.GEMINI_API_KEY || process.env.LOOKGATE_API_KEY;
+  if (!key) fail("GEMINI_API_KEY (or LOOKGATE_API_KEY) not set — export your Google Gemini API key from https://aistudio.google.com/apikey (or point --base-url/--model at another OpenAI-compatible vision endpoint)");
 
   let imgPart;
   try { imgPart = await imageUrlPart(a.image); }
